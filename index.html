@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Especialización en Geriatría y Gerontología — UDLA</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f7f4;color:#1a1a1a;min-height:100vh}
+  .page{max-width:720px;margin:0 auto;padding:2rem 1rem 4rem}
+
+  /* MODO ADMIN */
+  .admin-bar{background:#1a1a1a;color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .admin-bar span{font-size:13px;opacity:0.7}
+  .admin-bar strong{font-size:13px}
+  .admin-toggle{font-size:12px;background:rgba(255,255,255,0.15);border:none;color:#fff;padding:5px 12px;border-radius:6px;cursor:pointer}
+
+  /* PANEL ADMIN */
+  .admin-panel{background:#fff;border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;border:1px solid #e5e5e5;display:none}
+  .admin-panel.open{display:block}
+  .admin-panel h3{font-size:14px;font-weight:600;margin-bottom:4px}
+  .admin-panel p{font-size:12px;color:#666;margin-bottom:1rem;line-height:1.5}
+  .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .fbtn{padding:4px 12px;border-radius:99px;border:1px solid #ddd;background:transparent;cursor:pointer;font-size:12px;color:#666}
+  .fbtn.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+  .sel-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:#666}
+  .admin-list{display:flex;flex-direction:column;gap:5px;margin-bottom:1rem;max-height:380px;overflow-y:auto}
+  .a-row{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border-radius:8px;border:1px solid #eee;background:#fff;font-size:13px}
+  .a-row:hover{border-color:#ccc}
+  .a-row.blocked{opacity:0.4;pointer-events:none;background:#f8f8f8}
+  .a-info{flex:1}
+  .a-name{font-weight:500;font-size:13px}
+  .a-meta{font-size:11px;color:#888;margin-top:2px}
+  .pb{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:500;margin-right:3px}
+  .p1{background:#E1F5EE;color:#085041}.p2{background:#E6F1FB;color:#0C447C}.p3{background:#EEEDFE;color:#3C3489}.p4{background:#FAEEDA;color:#633806}
+  .blocked-tag{background:#f0f0f0;color:#888;display:inline-block;padding:1px 6px;border-radius:99px;font-size:10px;margin-left:4px}
+  .link-area{background:#f4f4f2;border-radius:8px;padding:12px}
+  .link-area p{font-size:12px;color:#666;margin-bottom:8px}
+  .link-row{display:flex;gap:8px}
+  .link-row input{flex:1;font-size:11px;font-family:monospace;background:#fff;border:1px solid #ddd;padding:6px 9px;border-radius:6px;color:#555}
+  .btn-sm{padding:7px 14px;border-radius:7px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap}
+  .btn-sm:hover{background:#f4f4f2}
+  .btn-preview{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+  .btn-preview:hover{background:#333}
+
+  /* WELCOME */
+  .welcome{background:#fff;border-radius:12px;padding:1.5rem;margin-bottom:1.25rem;border:1px solid #e5e5e5}
+  .welcome-logo{font-size:12px;font-weight:600;color:#888;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:8px}
+  .welcome h1{font-size:20px;font-weight:600;color:#1a1a1a;margin-bottom:8px;line-height:1.3}
+  .welcome p{font-size:14px;color:#555;line-height:1.6}
+
+  /* RESUMEN */
+  .sel-summary{background:#fff;border-radius:10px;padding:11px 14px;margin-bottom:1rem;border:1px solid #e5e5e5;font-size:13px;color:#666;min-height:42px;transition:border-color 0.2s}
+  .sel-summary.has-sel{border-color:#1D9E75}
+  .sel-summary strong{color:#1a1a1a}
+
+  /* TARJETAS */
+  .cards{display:flex;flex-direction:column;gap:8px;margin-bottom:1.5rem}
+  .card{background:#fff;border-radius:12px;border:1.5px solid #e5e5e5;overflow:hidden;transition:border-color 0.2s}
+  .card.selected{border-color:#1D9E75}
+  .card-top{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;cursor:pointer;user-select:none}
+  .card-top:hover{background:#fafaf9}
+  .card-check{margin-top:2px;width:16px;height:16px;flex-shrink:0;cursor:pointer;accent-color:#1D9E75}
+  .card-main{flex:1}
+  .card-name{font-size:14px;font-weight:600;color:#1a1a1a;line-height:1.3}
+  .card-meta{font-size:12px;color:#888;margin-top:4px}
+  .card-expand{font-size:11px;color:#aaa;flex-shrink:0;margin-top:3px;text-align:right;line-height:1.4}
+  .card-body{display:none;padding:0 15px 14px;border-top:1px solid #f0f0f0}
+  .card-body.open{display:block}
+  .rda-label{font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:0.06em;margin-top:12px;margin-bottom:6px}
+  .rda-item{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #f5f5f5;font-size:13px;color:#333;line-height:1.5}
+  .rda-item:last-child{border-bottom:none}
+  .rda-n{font-size:12px;color:#bbb;flex-shrink:0;margin-top:1px}
+  .no-cards{text-align:center;padding:3rem 0;color:#aaa;font-size:14px}
+
+  /* FORMULARIO */
+  .form-section{background:#fff;border-radius:12px;padding:1.5rem;border:1px solid #e5e5e5}
+  .form-section h2{font-size:15px;font-weight:600;margin-bottom:1rem;color:#1a1a1a}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0}
+  .fg{display:flex;flex-direction:column;gap:5px}
+  .fg label{font-size:12px;color:#666;font-weight:500}
+  .fg input,.fg textarea{font-size:13px;padding:9px 11px;border-radius:8px;border:1px solid #ddd;background:#fafaf9;color:#1a1a1a;font-family:inherit;transition:border-color 0.15s}
+  .fg input:focus,.fg textarea:focus{outline:none;border-color:#1D9E75;background:#fff}
+  .fg textarea{resize:vertical;min-height:64px}
+  .fc{grid-column:1/-1}
+  .req{color:#e55}
+  .submit-row{display:flex;justify-content:flex-end;margin-top:1.25rem}
+  .btn-send{padding:11px 32px;background:#1a1a1a;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;transition:background 0.15s}
+  .btn-send:hover{background:#333}
+  .btn-send:disabled{opacity:0.45;cursor:not-allowed}
+  .msg{border-radius:8px;padding:13px 15px;font-size:13px;line-height:1.6;margin-top:1rem;display:none}
+  .msg-sending{background:#f4f4f2;color:#666;border:1px solid #e0e0e0}
+  .msg-ok{background:#EAF3DE;color:#27500A;border:1px solid #9dd66f}
+  .msg-err{background:#FCEBEB;color:#501313;border:1px solid #f5a3a3}
+
+  /* EMAILJS CONFIG */
+  .ejs-config{background:#fff;border-radius:12px;padding:1.5rem;margin-bottom:1.25rem;border:1px solid #e5e5e5;display:none}
+  .ejs-config.open{display:block}
+  .ejs-config h3{font-size:14px;font-weight:600;margin-bottom:10px}
+  .cfg-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .cfg-row label{font-size:12px;color:#666;min-width:100px;flex-shrink:0}
+  .cfg-row input{flex:1;font-size:12px;font-family:monospace;padding:6px 9px;border-radius:6px;border:1px solid #ddd;background:#fafaf9}
+  .cfg-saved{font-size:12px;color:#27500A;margin-left:8px;display:none;font-weight:500}
+
+  @media(max-width:520px){
+    .form-grid{grid-template-columns:1fr}
+    .fc{grid-column:1}
+    .admin-bar{flex-direction:column;align-items:flex-start;gap:6px}
+  }
+</style>
+</head>
+<body>
+
+<!-- BARRA ADMIN (oculta en vista docente) -->
+<div class="admin-bar" id="admin-bar" style="display:none">
+  <div>
+    <strong>🔧 Modo administrador</strong>
+    <span style="margin-left:8px">Selecciona materias y genera el link para el docente</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="admin-toggle" onclick="toggleEjs()">⚙ EmailJS</button>
+    <button class="admin-toggle" onclick="toggleAdmin()">▲ Ocultar panel</button>
+  </div>
+</div>
+
+<!-- PANEL EMAILJS -->
+<div style="max-width:720px;margin:0 auto;padding:0 1rem">
+  <div class="ejs-config" id="ejs-config">
+    <h3>Configuración EmailJS</h3>
+    <div class="cfg-row"><label>Service ID</label><input type="text" id="cfg-s" placeholder="service_xxxxxxx"></div>
+    <div class="cfg-row"><label>Template ID</label><input type="text" id="cfg-t" placeholder="template_xxxxxxx"></div>
+    <div class="cfg-row"><label>Public Key</label><input type="text" id="cfg-k" placeholder="xxxxxxxxxxxxxxxxxxxx"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+      <button class="btn-sm" onclick="saveEjs()">✓ Guardar</button>
+      <span class="cfg-saved" id="cfg-ok">✓ Configuración guardada — el formulario puede enviar emails</span>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL ADMIN -->
+<div style="max-width:720px;margin:0 auto;padding:0 1rem">
+  <div class="admin-panel" id="admin-panel">
+    <h3>Panel de administración</h3>
+    <p>Selecciona las materias para este docente y copia el link para enviar por WhatsApp o email. Las sombreadas son de docentes de planta.</p>
+    <div class="filter-row">
+      <button class="fbtn on" onclick="fp(0,this)">Todos</button>
+      <button class="fbtn" onclick="fp(1,this)"><span class="pb p1">Período 1</span></button>
+      <button class="fbtn" onclick="fp(2,this)"><span class="pb p2">Período 2</span></button>
+      <button class="fbtn" onclick="fp(3,this)"><span class="pb p3">Período 3</span></button>
+      <button class="fbtn" onclick="fp(4,this)"><span class="pb p4">Período 4</span></button>
+    </div>
+    <div class="sel-row">
+      <input type="checkbox" id="chk-all" onchange="togAll(this)">
+      <label for="chk-all" style="cursor:pointer">Seleccionar todas las disponibles</label>
+      <span id="sel-count" style="margin-left:4px"></span>
+    </div>
+    <div class="admin-list" id="admin-list"></div>
+    <div class="link-area">
+      <p>Link para enviar al docente (ya incluye las materias preseleccionadas):</p>
+      <div class="link-row">
+        <input type="text" id="link-out" readonly placeholder="Selecciona materias para generar el link...">
+        <button class="btn-sm" onclick="copyLink()">Copiar</button>
+        <button class="btn-sm btn-preview" onclick="applyPreview()">Vista previa</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VISTA DOCENTE -->
+<div class="page" id="doc-page">
+  <div class="welcome">
+    <div class="welcome-logo">UDLA · Facultad de Ciencias de la Salud</div>
+    <h1>Especialización en Geriatría y Gerontología</h1>
+    <p>Le presentamos las materias disponibles para su perfil. Expanda cada una para revisar los resultados de aprendizaje, seleccione las que estaría interesado/a en dictar y complete sus datos al final.</p>
+  </div>
+
+  <div class="sel-summary" id="sel-summary">Ninguna materia seleccionada aún.</div>
+
+  <div class="cards" id="cards"></div>
+  <div class="no-cards" id="no-cards" style="display:none">No hay materias cargadas. Acceda con el link provisto por la coordinación del programa.</div>
+
+  <div class="form-section" id="form-section" style="display:none">
+    <h2>Sus datos</h2>
+    <div class="form-grid">
+      <div class="fg"><label>Nombres y apellidos <span class="req">*</span></label><input type="text" id="f-nombre" placeholder="Dr. Ana García"></div>
+      <div class="fg"><label>Cédula de identidad <span class="req">*</span></label><input type="text" id="f-cedula" placeholder="1700000000"></div>
+      <div class="fg fc"><label>Título pertinente a las materias seleccionadas <span class="req">*</span></label><input type="text" id="f-titulo" placeholder="Especialista en Cardiología — Universidad Central del Ecuador"></div>
+      <div class="fg"><label>Días disponibles <span class="req">*</span></label><input type="text" id="f-dias" placeholder="Lunes, miércoles, viernes"></div>
+      <div class="fg"><label>Horarios disponibles <span class="req">*</span></label><input type="text" id="f-horarios" placeholder="08:00 – 13:00"></div>
+      <div class="fg fc"><label>Observaciones o condiciones especiales</label><textarea id="f-obs" placeholder="Modalidad preferida, restricciones u otra información relevante..."></textarea></div>
+    </div>
+    <div class="submit-row">
+      <button class="btn-send" id="btn-send" onclick="enviar()">Enviar mi selección →</button>
+    </div>
+    <div class="msg msg-sending" id="msg-sending">Enviando información... por favor espere.</div>
+    <div class="msg msg-ok" id="msg-ok"><strong>¡Enviado correctamente!</strong><br>Sus datos han sido recibidos por la coordinación del programa. Nos pondremos en contacto con usted a la brevedad.</div>
+    <div class="msg msg-err" id="msg-err"><strong>Error al enviar.</strong> Verifique su conexión e intente nuevamente. Si el problema persiste, contacte a la coordinación directamente.</div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+const BLOCKED=["Unidad Básica","Unidad de Titulación"];
+const S=[
+  {id:1,per:1,name:"Biología y Fisiología del Envejecimiento",u:"Unidad Disciplinar Avanzada",h:32,cr:2,rda:["Analiza las bases moleculares y teorías biológicas del envejecimiento.","Diferencia el envejecimiento fisiológico de los procesos patológicos para identificar condiciones de enfermedad en el adulto mayor.","Evalúa la reducción de la reserva homeostática y el concepto de homeoestenosis."]},
+  {id:2,per:1,name:"Valoración Geriátrica Integral",u:"Unidad Disciplinar Avanzada",h:32,cr:2,rda:["Realiza el proceso de valoración geriátrica integral para identificar problemas de salud y necesidades del adulto mayor.","Aplica escalas estandarizadas de valoración geriátrica durante la atención integral del adulto mayor.","Reconoce las particularidades semiológicas en la evaluación del adulto mayor."]},
+  {id:3,per:1,name:"Síndromes Geriátricos I",u:"Unidad Disciplinar Avanzada",h:32,cr:2,rda:["Analiza el impacto de los síndromes geriátricos en la salud del adulto mayor.","Determina los factores relacionados con el desarrollo de síndromes geriátricos durante el envejecimiento.","Plantea estrategias de intervención y prevención de los síndromes geriátricos aplicables en contextos asistenciales y comunitarios."]},
+  {id:4,per:1,name:"Farmacología Geriátrica",u:"Unidad Disciplinar Avanzada",h:32,cr:2,rda:["Reconoce los cambios farmacocinéticos y farmacodinámicos asociados al envejecimiento para contribuir a una prescripción segura.","Analiza la condición clínica del paciente adulto mayor para fundamentar la selección del tratamiento farmacológico.","Identifica oportunidades de mejora en el proceso de prescripción del paciente polimedicado."]},
+  {id:5,per:1,name:"Urgencias Geriátricas",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Reconoce las particularidades de la atención del adulto mayor en los servicios de emergencia.","Aplica protocolos de atención médica en el manejo de patologías prevalentes del adulto mayor en los servicios de emergencia."]},
+  {id:6,per:1,name:"Modelo de Atención Integral de Salud",u:"Unidad Básica",h:8,cr:0.5,rda:["Aplica los principios del modelo de atención integral de salud para el manejo del adulto mayor."]},
+  {id:7,per:1,name:"Ciencias Básicas y Preclínicas",u:"Unidad Básica",h:48,cr:1.96,rda:["Demuestra conocimientos actualizados de las ciencias básicas y preclínicas aplicables a la atención geriátrica."]},
+  {id:8,per:1,name:"Medicina Basada en Evidencia",u:"Unidad Básica",h:32,cr:2,rda:["Identifica las definiciones y conceptos de la medicina clínica moderna y sus implicaciones en la práctica profesional.","Interpreta y responde a las preguntas que surgen a partir de un problema clínico dado.","Trata científicamente estas preguntas con las mejores evidencias disponibles."]},
+  {id:9,per:1,name:"Introducción a la Investigación Clínica",u:"Unidad de Titulación",h:32,cr:2.08,rda:["Aplica el método científico para el diseño y ejecución de investigaciones clínicas.","Evalúa los principales diseños de investigación aplicada en salud.","Comunica de manera efectiva los resultados de la investigación mediante escritura científica."]},
+  {id:10,per:1,name:"Simulación I",u:"Unidad Disciplinar Avanzada",h:50,cr:1.04,rda:["Maneja la historia clínica general a partir de las definiciones de la autoridad sanitaria y la WFME.","Integra conocimientos teórico-prácticos de geriatría para elaborar diagnósticos a partir de la valoración geriátrica integral.","Identifica síndromes geriátricos mediante el razonamiento clínico y la aplicación de escalas de valoración.","Desarrolla habilidades de comunicación efectiva en el manejo de pacientes geriátricos."]},
+  {id:11,per:1,name:"Actividades Asistenciales I",u:"Unidad Disciplinar Avanzada",h:3200,cr:66.67,rda:["Aplica la valoración geriátrica integral en contextos asistenciales para identificar problemas de salud.","Identifica los síndromes geriátricos en la práctica clínica.","Diagnostica patologías en el adulto mayor relacionadas con enfermedades de baja y moderada complejidad.","Propone tratamientos farmacológicos individualizados considerando el riesgo de polimedicación."]},
+  {id:12,per:2,name:"Síndromes Geriátricos II",u:"Unidad Disciplinar Avanzada",h:32,cr:2,rda:["Evalúa pacientes geriátricos con múltiples síndromes geriátricos.","Plantea estrategias de intervención y prevención individualizadas para los síndromes geriátricos.","Participa en el trabajo multidisciplinario para la intervención en los síndromes geriátricos.","Monitorea la evolución y el seguimiento del plan de intervención del paciente geriátrico."]},
+  {id:13,per:2,name:"Gestión Clínica Geriátrica I",u:"Unidad de Investigación",h:32,cr:2,rda:["Categoriza al paciente geriátrico según su perfil de complejidad y fragilidad para asignar el nivel asistencial.","Integra la Valoración Geriátrica Integral como herramienta de gestión para estratificar el riesgo y diseñar trayectorias clínicas.","Analiza el impacto de los modelos de gestión asistencial utilizando indicadores clínicos y de eficiencia."]},
+  {id:14,per:2,name:"Cardiogeriatría",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Diagnostica patologías cardiacas en la población adulta mayor.","Maneja integralmente al paciente adulto mayor con patología cardiológica para su resolución."]},
+  {id:15,per:2,name:"Neumogeriatría",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Diagnostica patologías neumológicas en la población adulta mayor.","Maneja integralmente al paciente adulto mayor con patología neumológica para su resolución."]},
+  {id:16,per:2,name:"Neurogeriatría",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Diagnostica patologías neurológicas en la población adulta mayor.","Maneja integralmente al paciente adulto mayor con patología neurológica para su resolución."]},
+  {id:17,per:2,name:"Nefrogeriatría",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Diagnostica patologías nefrológicas en la población adulta mayor.","Maneja integralmente al paciente adulto mayor con patología nefrológica para su resolución."]},
+  {id:18,per:2,name:"Imagenología en el Adulto Mayor",u:"Unidad Disciplinar Avanzada",h:32,cr:2,rda:["Aplica conocimientos teórico-prácticos de la imagenología geriátrica para la resolución de casos clínicos.","Ejecuta las indicaciones y contraindicaciones médicas de los estudios imagenológicos según la condición clínica del paciente.","Resuelve de forma interdisciplinaria los problemas clínicos prevalentes relacionados con la imagenología geriátrica."]},
+  {id:19,per:2,name:"Endocrinología en el Adulto Mayor",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Diagnostica patologías endocrinológicas en la población adulta mayor.","Maneja integralmente al paciente adulto mayor con patología endocrinológica para su resolución."]},
+  {id:20,per:2,name:"Psicología en el Adulto Mayor",u:"Unidad Disciplinar Avanzada",h:24,cr:1.5,rda:["Analiza los cambios psicológicos normales y patológicos del envejecimiento desde un enfoque biopsicosocial.","Integra principios de la psicología en el manejo integral del adulto mayor."]},
+  {id:21,per:2,name:"Bioética",u:"Unidad Básica",h:32,cr:0.96,rda:["Aplica los principios de bioética a la práctica profesional.","Evalúa decisiones clínicas complejas distinguiendo entre manejo fútil y el encarnizamiento terapéutico."]},
+  {id:22,per:2,name:"Investigación Aplicada",u:"Unidad de Titulación",h:32,cr:2.08,rda:["Incorpora en su práctica profesional la investigación cuantitativa y cualitativa basada en la mejor evidencia científica.","Elabora proyectos de investigación clínica orientados a mejorar los desenlaces terapéuticos y diagnósticos."]},
+  {id:23,per:2,name:"Simulación II",u:"Unidad Disciplinar Avanzada",h:50,cr:1.04,rda:["Identifica síndromes geriátricos en pacientes con múltiple comorbilidad mediante razonamiento clínico y escalas de valoración.","Coordina el trabajo multidisciplinario para la intervención en síndromes geriátricos dentro de escenarios simulados.","Desarrolla habilidades de comunicación efectiva en el manejo de pacientes geriátricos y la interacción con la familia y el equipo de salud."]},
+  {id:24,per:2,name:"Actividades Asistenciales II",u:"Unidad Disciplinar Avanzada",h:3200,cr:66.67,rda:["Diagnostica patologías cardiológicas, neumológicas, neurológicas, nefrológicas y endocrinológicas prevalentes en el adulto mayor.","Propone tratamientos integrales para patologías prevalentes de acuerdo con el contexto clínico y funcional del adulto mayor.","Interpreta estudios de imagen radiológica en pacientes geriátricos e integra sus resultados en la toma de decisiones clínicas.","Establece estrategias de comunicación eficaz con el paciente geriátrico y equipo de salud, en el marco de la ética."]},
+  {id:25,per:3,name:"Gestión Clínica Geriátrica II",u:"Unidad de Investigación",h:16,cr:1,rda:["Gestiona la polifarmacia en el marco del cuidado seguro y efectivo en pacientes multimórbidos.","Participa en la resolución de problemas complejos en equipos interdisciplinarios, integrando información clínica pertinente."]},
+  {id:26,per:3,name:"Reumatología en el Adulto Mayor",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Diagnostica patologías reumatológicas en la población adulta mayor.","Maneja integralmente al paciente adulto mayor con patología reumatológica para su resolución."]},
+  {id:27,per:3,name:"Cuidados Intensivos en el Adulto Mayor",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Evalúa los requerimientos de cuidados intensivos en pacientes adultos mayores críticos, considerando criterios clínicos, funcionales y de soporte vital.","Trabaja colaborativamente con otras especialidades para resolver problemas críticos en los pacientes adultos mayores."]},
+  {id:28,per:3,name:"Manejo Periquirúrgico del Adulto Mayor",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Identifica los requerimientos clínicos, funcionales y de riesgo del paciente adulto mayor en el manejo periquirúrgico.","Trabaja colaborativamente con otras especialidades para el manejo periquirúrgico en el paciente geriátrico."]},
+  {id:29,per:3,name:"Ortogeriatría",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Identifica los requerimientos específicos del paciente adulto mayor con patología ortopédica.","Trabaja colaborativamente con otras especialidades para el manejo integral del paciente geriátrico con patología ortopédica."]},
+  {id:30,per:3,name:"Psicogeriatría",u:"Unidad Disciplinar Avanzada",h:32,cr:2,rda:["Diagnostica las patologías psiquiátricas prevalentes en la población adulta mayor.","Maneja integralmente al paciente adulto mayor con patologías psiquiátricas.","Trabaja colaborativamente con profesionales de la salud mental en pacientes con patologías psicogeriátricas."]},
+  {id:31,per:3,name:"Trastornos Cognitivos",u:"Unidad Disciplinar Avanzada",h:24,cr:1.5,rda:["Diagnostica trastornos cognitivos prevalentes en la población adulta mayor.","Maneja integralmente al paciente adulto mayor con trastornos cognitivos."]},
+  {id:32,per:3,name:"Nutrición Geriátrica I",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Identifica los requerimientos nutricionales de la población adulta mayor considerando los cambios fisiológicos del envejecimiento.","Evalúa el estado nutricional del paciente adulto mayor mediante herramientas y escalas validadas para diagnosticar la condición nutricional."]},
+  {id:33,per:3,name:"Equipo Multidisciplinario: Liderazgo",u:"Unidad Disciplinar Avanzada",h:24,cr:1.5,rda:["Desarrolla habilidades de liderazgo para la coordinación efectiva de equipos multidisciplinarios en contextos clínicos.","Aplica estrategias de liderazgo situacional en equipos multidisciplinarios para la toma de decisiones clínicas colaborativas."]},
+  {id:34,per:3,name:"Administración de Servicios de Salud",u:"Unidad Básica",h:32,cr:0.96,rda:["Integra los fundamentos técnico-administrativos en la gestión clínica de servicios de geriatría.","Incorpora en su práctica el enfoque de salud colectiva y salud global desde una perspectiva de derechos."]},
+  {id:35,per:3,name:"Epidemiología",u:"Unidad Básica",h:24,cr:1.5,rda:["Aplica principios de epidemiología en la observación y análisis de problemas de salud según la especialidad.","Evalúa los factores epidemiológicos que afectan a la población adulta mayor para aportar a la formulación de políticas."]},
+  {id:36,per:3,name:"Bioestadística Aplicada",u:"Unidad de Titulación",h:32,cr:2.08,rda:["Identifica conceptos y técnicas básicas de bioestadística aplicadas en el campo de la salud.","Aplica conceptos y técnicas de bioestadística para el análisis y toma de decisiones en la práctica clínica.","Analiza e interpreta los resultados bioestadísticos."]},
+  {id:37,per:3,name:"Simulación III",u:"Unidad Disciplinar Avanzada",h:50,cr:1.04,rda:["Coordina el trabajo multidisciplinario para la intervención en síndromes geriátricos dentro de escenarios simulados.","Realiza procedimientos diagnósticos y/o terapéuticos para el manejo integral del paciente con base en estándares de calidad."]},
+  {id:38,per:3,name:"Actividades Asistenciales III",u:"Unidad Disciplinar Avanzada",h:3200,cr:66.67,rda:["Diagnostica las patologías psiquiátricas y trastornos cognitivos en el adulto mayor.","Maneja pacientes geriátricos con morbilidad de moderada complejidad estructurando intervenciones integrales.","Identifica los requerimientos de cuidados intensivos a pacientes críticos adultos mayores.","Gestiona pacientes adultos mayores con patologías ortopédicas en coordinación con los servicios de traumatología.","Demuestra habilidades de liderazgo para dirigir equipos multidisciplinarios relacionados con el manejo de pacientes geriátricos."]},
+  {id:39,per:4,name:"Gestión Clínica Geriátrica III",u:"Unidad de Investigación",h:32,cr:2,rda:["Evalúa resultados de gestión de calidad y seguridad clínica a través de indicadores de gestión geriátrica.","Participa en la toma de decisiones en escenarios clínicos de alta complejidad, aplicando criterios de proporcionalidad terapéutica."]},
+  {id:40,per:4,name:"Hematología",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Diagnostica patologías hematológicas en la población adulta mayor.","Maneja integralmente al paciente adulto mayor con patología hematológica para su resolución."]},
+  {id:41,per:4,name:"Oncogeriatría",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Diagnostica patologías oncológicas en la población adulta mayor.","Trabaja colaborativamente con otras especialidades para resolver problemas oncológicos en los pacientes adultos mayores."]},
+  {id:42,per:4,name:"Dermatología Geriátrica",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Diagnostica patologías dermatológicas en la población adulta mayor.","Maneja integralmente al paciente adulto mayor con patología dermatológica para su resolución."]},
+  {id:43,per:4,name:"Nutrición Geriátrica II",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Establece planes nutricionales individualizados para el paciente adulto mayor considerando su condición clínica y metabólica.","Trabaja colaborativamente con otras especialidades en el manejo nutricional de pacientes con requerimientos especiales."]},
+  {id:44,per:4,name:"Cuidados Paliativos",u:"Unidad Disciplinar Avanzada",h:48,cr:3,rda:["Identifica a los pacientes adultos mayores que requieren cuidados paliativos considerando criterios clínicos, funcionales y pronósticos.","Diseña planes terapéuticos integrales para pacientes adultos mayores con requerimientos de cuidados paliativos.","Coordina equipos multidisciplinarios para el manejo de pacientes con requerimientos de cuidados paliativos."]},
+  {id:45,per:4,name:"Envejecimiento Activo",u:"Unidad Disciplinar Avanzada",h:32,cr:2,rda:["Elabora planes de envejecimiento activo individualizados para el adulto mayor.","Propone estrategias de envejecimiento activo a nivel poblacional y comunitario fundamentadas en la evidencia científica."]},
+  {id:46,per:4,name:"Innovación en los Servicios Geriátricos",u:"Unidad Disciplinar Avanzada",h:16,cr:1,rda:["Analiza modelos de organización y prestación de servicios geriátricos comparando enfoques nacionales e internacionales.","Diseña propuestas de mejora para optimizar la calidad, eficiencia y accesibilidad de la atención geriátrica."]},
+  {id:47,per:4,name:"Docencia Médica Aplicada",u:"Unidad Básica",h:32,cr:0.96,rda:["Aplica metodologías de tutoría hospitalaria e instrumentos de evaluación incorporando medicina basada en evidencias.","Evalúa mediante herramientas pedagógicas adecuadas al personal médico."]},
+  {id:48,per:4,name:"Legislación Sanitaria",u:"Unidad Básica",h:16,cr:1,rda:["Analiza los aspectos legales aplicables a instituciones de salud pública y privada en el Ecuador."]},
+  {id:49,per:4,name:"Trabajo de Titulación — Investigación",u:"Unidad de Titulación",h:32,cr:2.09,rda:["Identifica problemas clínicos en el campo de la salud con base en el perfil epidemiológico en Geriatría y Gerontología.","Aplica técnicas y métodos de investigación relacionados al problema identificado.","Propone soluciones a la problemática investigada.","Comunica los resultados de su investigación y las soluciones planteadas."]},
+  {id:50,per:4,name:"Simulación IV",u:"Unidad Disciplinar Avanzada",h:50,cr:1.04,rda:["Coordina el trabajo multidisciplinario para el manejo de pacientes dentro de escenarios simulados complejos.","Realiza procedimientos diagnósticos y terapéuticos orientados al control del dolor en escenarios simulados.","Ejecuta procedimientos básicos de ecografía a pie de cama dentro de escenarios simulados."]},
+  {id:51,per:4,name:"Actividades Asistenciales IV",u:"Unidad Disciplinar Avanzada",h:3200,cr:66.66,rda:["Identifica los requerimientos clínicos de pacientes adultos mayores con patologías hematológicas y oncológicas.","Maneja pacientes geriátricos con morbilidad de alta complejidad estructurando intervenciones integrales.","Gestiona de manera integral a pacientes geriátricos con necesidades de cuidados paliativos.","Demuestra habilidades de liderazgo para dirigir equipos multidisciplinarios.","Establece estrategias de comunicación eficaz con el paciente, familia y personal sanitario, en el marco de la ética."]}
+];
+
+const AVAIL=S.filter(s=>!BLOCKED.includes(s.u));
+let selA=new Set(),curF=0;
+let ejs={s:'',t:'',k:''};
+let adminMode=false;
+
+// ── INICIALIZACIÓN ──────────────────────────────────────────────
+function init(){
+  const params=new URLSearchParams(window.location.search);
+  const admin=params.get('admin');
+  const ids=params.get('ids');
+  if(admin==='1'){
+    adminMode=true;
+    document.getElementById('admin-bar').style.display='flex';
+    document.getElementById('admin-panel').classList.add('open');
+    renderAdmin();
+    if(ids){
+      ids.split(',').map(Number).filter(Boolean).forEach(id=>selA.add(id));
+      renderAdmin();
+    }
+    renderCards([]);
+    document.getElementById('no-cards').style.display='block';
+    document.getElementById('form-section').style.display='none';
+  } else if(ids){
+    const idList=ids.split(',').map(Number).filter(Boolean);
+    renderCards(idList);
+  } else {
+    document.getElementById('cards').innerHTML='';
+    document.getElementById('no-cards').style.display='block';
+    document.getElementById('form-section').style.display='none';
+  }
+}
+
+// ── ADMIN ───────────────────────────────────────────────────────
+function toggleAdmin(){
+  const p=document.getElementById('admin-panel');
+  const btn=event.target;
+  const open=p.classList.toggle('open');
+  btn.textContent=open?'▲ Ocultar panel':'▼ Mostrar panel';
+}
+function toggleEjs(){document.getElementById('ejs-config').classList.toggle('open');}
+
+function renderAdmin(){
+  const vis=curF===0?S:S.filter(s=>s.per===curF);
+  document.getElementById('admin-list').innerHTML=vis.map(s=>{
+    const bl=BLOCKED.includes(s.u);
+    return `<div class="a-row${bl?' blocked':''}">
+      <input type="checkbox" id="a${s.id}" ${selA.has(s.id)?'checked':''} ${bl?'disabled':''} onchange="tA(${s.id},this)">
+      <div class="a-info">
+        <div class="a-name">${s.name}${bl?'<span class="blocked-tag">Planta</span>':''}</div>
+        <div class="a-meta"><span class="pb p${s.per}">Período ${s.per}</span>${s.h}h · ${s.cr} cr</div>
+      </div>
+    </div>`;
+  }).join('');
+  updC(); updL();
+}
+function tA(id,c){c.checked?selA.add(id):selA.delete(id);updC();updL();}
+function togAll(c){
+  const vis=curF===0?AVAIL:AVAIL.filter(s=>s.per===curF);
+  vis.forEach(s=>c.checked?selA.add(s.id):selA.delete(s.id));
+  renderAdmin();
+}
+function fp(p,btn){
+  curF=p;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('chk-all').checked=false;
+  renderAdmin();
+}
+function updC(){document.getElementById('sel-count').textContent=selA.size?`(${selA.size} seleccionada${selA.size!==1?'s':''})`:'';}
+function updL(){
+  const base=window.location.origin+window.location.pathname;
+  const ids=[...selA].join(',');
+  document.getElementById('link-out').value=ids?`${base}?ids=${ids}`:'Selecciona materias para generar el link...';
+}
+function copyLink(){
+  const el=document.getElementById('link-out');
+  el.select();
+  try{document.execCommand('copy');}catch(e){navigator.clipboard.writeText(el.value);}
+  const btn=event.target;
+  btn.textContent='¡Copiado!';
+  setTimeout(()=>btn.textContent='Copiar',1500);
+}
+function applyPreview(){
+  if(!selA.size){alert('Selecciona al menos una materia primero.');return;}
+  renderCards([...selA]);
+  document.getElementById('no-cards').style.display='none';
+  document.getElementById('admin-panel').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>document.getElementById('doc-page').scrollIntoView({behavior:'smooth'}),300);
+}
+
+// ── CARDS ───────────────────────────────────────────────────────
+function renderCards(ids){
+  const cards=document.getElementById('cards');
+  const noC=document.getElementById('no-cards');
+  const fs=document.getElementById('form-section');
+  const subjs=S.filter(s=>ids.includes(s.id));
+  if(!subjs.length){cards.innerHTML='';noC.style.display='block';fs.style.display='none';updSel([]);return;}
+  noC.style.display='none';fs.style.display='block';
+  cards.innerHTML=subjs.map(s=>`
+    <div class="card" id="dc${s.id}">
+      <div class="card-top" onclick="togCard(${s.id})">
+        <input type="checkbox" class="card-check" id="d${s.id}" onclick="event.stopPropagation();onCheck(${s.id})">
+        <div class="card-main">
+          <div class="card-name">${s.name}</div>
+          <div class="card-meta"><span class="pb p${s.per}">Período ${s.per}</span>${s.h} horas de contacto · ${s.cr} créditos</div>
+        </div>
+        <div class="card-expand" id="exp${s.id}">ver<br>detalle ▼</div>
+      </div>
+      <div class="card-body" id="cb${s.id}">
+        <div class="rda-label">Resultados de aprendizaje</div>
+        ${s.rda.map((r,i)=>`<div class="rda-item"><span class="rda-n">${i+1}.</span><span>${r}</span></div>`).join('')}
+      </div>
+    </div>`).join('');
+  updSel(ids);
+}
+
+function togCard(id){
+  const b=document.getElementById('cb'+id);
+  const e=document.getElementById('exp'+id);
+  const open=b.classList.toggle('open');
+  e.innerHTML=open?'ocultar<br>detalle ▲':'ver<br>detalle ▼';
+}
+function onCheck(id){
+  const c=document.getElementById('d'+id);
+  document.getElementById('dc'+id).classList.toggle('selected',c.checked);
+  const ids=[...document.querySelectorAll('[id^="d"]:checked')]
+    .filter(x=>x.id.match(/^d\d+$/))
+    .map(x=>parseInt(x.id.slice(1)));
+  updSel(ids);
+}
+function updSel(ids){
+  const chk=[...document.querySelectorAll('[id^="d"]:checked')].filter(x=>x.id.match(/^d\d+$/));
+  const bar=document.getElementById('sel-summary');
+  if(!chk.length){bar.textContent='Ninguna materia seleccionada aún.';bar.classList.remove('has-sel');return;}
+  const names=chk.map(c=>{const id=parseInt(c.id.slice(1));return S.find(s=>s.id===id)?.name;}).filter(Boolean);
+  bar.innerHTML=`<strong>${chk.length} materia${chk.length!==1?'s':''} seleccionada${chk.length!==1?'s':''}:</strong> ${names.join(' · ')}`;
+  bar.classList.add('has-sel');
+}
+
+// ── EMAILJS ─────────────────────────────────────────────────────
+function saveEjs(){
+  ejs.s=document.getElementById('cfg-s').value.trim();
+  ejs.t=document.getElementById('cfg-t').value.trim();
+  ejs.k=document.getElementById('cfg-k').value.trim();
+  if(!ejs.s||!ejs.t||!ejs.k){alert('Complete los tres campos.');return;}
+  emailjs.init({publicKey:ejs.k});
+  document.getElementById('cfg-ok').style.display='inline';
+}
+
+async function enviar(){
+  const chk=[...document.querySelectorAll('[id^="d"]:checked')].filter(x=>x.id.match(/^d\d+$/));
+  if(!chk.length){alert('Por favor seleccione al menos una materia.');return;}
+  const nom=document.getElementById('f-nombre').value.trim();
+  const ced=document.getElementById('f-cedula').value.trim();
+  const tit=document.getElementById('f-titulo').value.trim();
+  const dia=document.getElementById('f-dias').value.trim();
+  const hor=document.getElementById('f-horarios').value.trim();
+  const obs=document.getElementById('f-obs').value.trim();
+  if(!nom||!ced||!tit||!dia||!hor){alert('Por favor complete todos los campos obligatorios (*).');return;}
+  if(!ejs.s||!ejs.t||!ejs.k){alert('El envío por correo no está configurado aún. Contacte a la coordinación del programa.');return;}
+  const mats=chk.map(c=>{const id=parseInt(c.id.slice(1));const s=S.find(s=>s.id===id);return s?`• ${s.name} (Período ${s.per} — ${s.h}h — ${s.cr} cr)`:''}).filter(Boolean).join('\n');
+  const btn=document.getElementById('btn-send');
+  btn.disabled=true;
+  ['msg-sending','msg-ok','msg-err'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('msg-sending').style.display='block';
+  try{
+    await emailjs.send(ejs.s,ejs.t,{nombre:nom,cedula:ced,titulo:tit,dias:dia,horarios:hor,obs:obs||'Ninguna',materias:mats,to_email:'francisco.rodriguez.lanfranco@udlaec.onmicrosoft.com'});
+    document.getElementById('msg-sending').style.display='none';
+    document.getElementById('msg-ok').style.display='block';
+  }catch(e){
+    document.getElementById('msg-sending').style.display='none';
+    document.getElementById('msg-err').style.display='block';
+    btn.disabled=false;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
