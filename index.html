@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -118,14 +119,14 @@
     <span style="margin-left:8px">Selecciona materias y genera el link para el docente</span>
   </div>
   <div style="display:flex;gap:8px;align-items:center">
-    <button class="admin-toggle" onclick="toggleEjs()">⚙ EmailJS</button>
+    
     <button class="admin-toggle" onclick="toggleAdmin()">▲ Ocultar panel</button>
   </div>
 </div>
 
 <!-- PANEL EMAILJS -->
 <div style="max-width:720px;margin:0 auto;padding:0 1rem">
-  <div class="ejs-config" id="ejs-config">
+  <div class="ejs-config" id="ejs-config" style="display:none!important">
     <h3>Configuración EmailJS</h3>
     <div class="cfg-row"><label>Service ID</label><input type="text" id="cfg-s" placeholder="service_xxxxxxx"></div>
     <div class="cfg-row"><label>Template ID</label><input type="text" id="cfg-t" placeholder="template_xxxxxxx"></div>
@@ -257,7 +258,7 @@ const S=[
 
 const AVAIL=S.filter(s=>!BLOCKED.includes(s.u));
 let selA=new Set(),curF=0;
-let ejs={s:'',t:'',k:''};
+let ejs={s:"service_2lzzg5q",t:"template_eof9mal",k:"yVtYa3-EZIrf2BW3b"};
 let adminMode=false;
 
 // ── INICIALIZACIÓN ──────────────────────────────────────────────
@@ -294,7 +295,7 @@ function toggleAdmin(){
   const open=p.classList.toggle('open');
   btn.textContent=open?'▲ Ocultar panel':'▼ Mostrar panel';
 }
-function toggleEjs(){document.getElementById('ejs-config').classList.toggle('open');}
+
 
 function renderAdmin(){
   const vis=curF===0?S:S.filter(s=>s.per===curF);
@@ -395,7 +396,7 @@ function updSel(ids){
 }
 
 // ── EMAILJS ─────────────────────────────────────────────────────
-function saveEjs(){
+function saveEjs_disabled(){
   ejs.s=document.getElementById('cfg-s').value.trim();
   ejs.t=document.getElementById('cfg-t').value.trim();
   ejs.k=document.getElementById('cfg-k').value.trim();
@@ -414,7 +415,7 @@ async function enviar(){
   const hor=document.getElementById('f-horarios').value.trim();
   const obs=document.getElementById('f-obs').value.trim();
   if(!nom||!ced||!tit||!dia||!hor){alert('Por favor complete todos los campos obligatorios (*).');return;}
-  if(!ejs.s||!ejs.t||!ejs.k){alert('El envío por correo no está configurado aún. Contacte a la coordinación del programa.');return;}
+  
   const mats=chk.map(c=>{const id=parseInt(c.id.slice(1));const s=S.find(s=>s.id===id);return s?`• ${s.name} (Período ${s.per} — ${s.h}h — ${s.cr} cr)`:''}).filter(Boolean).join('\n');
   const btn=document.getElementById('btn-send');
   btn.disabled=true;
@@ -431,7 +432,8 @@ async function enviar(){
   }
 }
 
-init();
+emailjs.init({publicKey:"yVtYa3-EZIrf2BW3b"});
+  init();
 </script>
 </body>
 </html>
